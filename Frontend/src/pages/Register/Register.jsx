@@ -54,7 +54,7 @@ function Register() {
     }
   }
 
-  
+
   return (
     <div className={styles.registerPage}>
       <div className={styles.registerCard}>

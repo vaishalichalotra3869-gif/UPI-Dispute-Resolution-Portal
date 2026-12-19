@@ -17,7 +17,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/" element={<App />} />
         <Route path="/register" element={<Register />} />
 
-        
+
 <Route element={<ProtectedRoute />}>
   <Route path="/dashboard" element={<Dashboard />} />
   <Route path="/create-dispute" element={<CreateDispute />} />

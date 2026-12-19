@@ -23,7 +23,7 @@ const disputeSchema = new mongoose.Schema(
     reason: {
         type: String,
         required: true,
-       
+
 enum: [
     "failed_transaction",
     "pending_transaction",
