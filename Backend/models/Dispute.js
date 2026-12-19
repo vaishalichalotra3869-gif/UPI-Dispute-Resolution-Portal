@@ -23,13 +23,17 @@ const disputeSchema = new mongoose.Schema(
     reason: {
         type: String,
         required: true,
-        enum: [
-            "failed_transaction",
-            "money_debited",
-            "wrong_tranfer",
-            "duplicate_transaction",
-            "other",
-        ],
+       
+enum: [
+    "failed_transaction",
+    "pending_transaction",
+    "wrong_transfer",
+    "fraud",
+    "money_debited",
+    "duplicate_transaction",
+    "other",
+],
+
     },
 
     description: {
@@ -45,6 +49,11 @@ const disputeSchema = new mongoose.Schema(
     },
 },
 { timestamps: true }
+);
+
+disputeSchema.index(
+    { user: 1, transactionId: 1 },
+    { unique: true }
 );
 
 module.exports = mongoose.model("Dispute", disputeSchema);

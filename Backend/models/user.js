@@ -1,42 +1,52 @@
-const mongoose = require ("mongoose");
+
+const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
-    {
+  {
     name: {
-        type:String,
-        required:true,
-        trim:true,
+      type: String,
+      required: true,
+      trim: true,
     },
-   
+
     email: {
-        type:String,
-        required:true,
-        trim:true,
-        lowercase:true,
-        unique:true,
+      type: String,
+      required: true,
+      trim: true,
+      lowercase: true,
+      unique: true,
     },
 
     mobile: {
-        type:Number,
-        required:true,
-        trim:true,
+      type: Number,
+      required: true,
     },
 
     password: {
-        type:String,
-        required:true,
+      type: String,
+      required: true,
     },
 
-      role: {
+    role: {
       type: String,
       enum: ["user", "admin"],
       default: "user",
     },
-},
 
-{
-    timestamps:true,
-}
+    // Password reset fields
+    resetPasswordToken: {
+      type: String,
+      default: null,
+    },
+
+    resetPasswordExpires: {
+      type: Date,
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+  }
 );
 
-module.exports = mongoose.model("User",userSchema);
+module.exports = mongoose.model("User", userSchema);

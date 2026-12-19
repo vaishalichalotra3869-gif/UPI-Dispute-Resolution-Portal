@@ -1,0 +1,232 @@
+
+.panel {
+  padding: 26px;
+  margin-top: 28px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgb(15 23 42 / 3%);
+  min-width: 0;
+}
+
+.panelHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.panelHeading h2 {
+  margin: 0 0 7px;
+  color: #0f172a;
+  font-size: 20px;
+}
+
+.panelHeading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.recordCount {
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.notice,
+.error {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.notice {
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.error {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.searchInput,
+.filterSelect,
+.statusSelect {
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #334155;
+  font: inherit;
+  font-size: 13px;
+}
+
+.searchInput {
+  flex: 1;
+}
+
+.filterSelect {
+  width: 180px;
+}
+
+.searchInput:focus,
+.filterSelect:focus,
+.statusSelect:focus {
+  outline: 2px solid #bfdbfe;
+  border-color: #2563eb;
+}
+
+.emptyState {
+  padding: 44px 16px;
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.emptyState strong {
+  display: block;
+  margin-top: 12px;
+  color: #334155;
+}
+
+.emptyState p {
+  margin-bottom: 0;
+  font-size: 12px;
+}
+
+.emptyStateIcon {
+  font-size: 32px;
+  color: #94a3b8;
+}
+
+.tableScroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.table th {
+  padding: 13px 14px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 16px 14px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #475569;
+  vertical-align: middle;
+}
+
+.table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.transactionId {
+  display: block;
+  color: #1e3a8a;
+  white-space: nowrap;
+}
+
+.cellSubtitle {
+  display: block;
+  margin-top: 5px;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.userIdCell {
+  max-width: 150px;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+
+.amountCell {
+  color: #0f172a !important;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.descriptionCell {
+  min-width: 190px;
+  max-width: 280px;
+  line-height: 1.6;
+}
+
+.statusBadge {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.status_pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status_under_review {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status_resolved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status_rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.statusSelect {
+  width: 140px;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .panel {
+    padding: 18px 14px;
+  }
+
+  .panelHeading {
+    align-items: flex-start;
+  }
+
+  .toolbar {
+    flex-direction: column;
+  }
+
+  .filterSelect {
+    width: 100%;
+  }
+}
