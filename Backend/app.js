@@ -14,6 +14,7 @@ const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./config/swagger");
 
 const app = express();
+app.set("trust proxy", 1);
 
 // General API rate limiter
 const apiLimiter = rateLimit({
@@ -43,8 +44,21 @@ const authLimiter = rateLimit({
 app.use(helmet());
 
 // CORS configuration
+
+const allowedOrigins = (
+  process.env.FRONTEND_URL || "http://localhost:5173"
+)
+  .split(",")
+  .map((url) => url.trim());
+
 const corsOptions = {
-  origin: "http://localhost:5173",
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
   allowedHeaders: ["Content-Type", "Authorization"],
 };
@@ -53,6 +67,7 @@ app.use(cors(corsOptions));
 
 // Parse JSON
 app.use(express.json());
+
 
 // Rate limiting
 app.use("/api/auth", authLimiter);
