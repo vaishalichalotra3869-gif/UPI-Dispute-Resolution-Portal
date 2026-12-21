@@ -1,18 +1,8 @@
 
-const User = require("../models/User");
-const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
-const transporter = require("../config/emailConfig");
-
-const {
-  registerUser,
-  loginUser,
-  forgotPassword,
-  resetPassword,
-  getProtectedUser,
-} = require("../controllers/authController");
-
-jest.mock("../models/User");
+jest.mock("../models/user", () => ({
+  findOne: jest.fn(),
+  create: jest.fn(),
+}));
 
 jest.mock("bcrypt", () => ({
   hash: jest.fn(),
@@ -26,6 +16,19 @@ jest.mock("jsonwebtoken", () => ({
 jest.mock("../config/emailConfig", () => ({
   sendMail: jest.fn(),
 }));
+
+const User = require("../models/user");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+const transporter = require("../config/emailConfig");
+
+const {
+  registerUser,
+  loginUser,
+  forgotPassword,
+  resetPassword,
+  getProtectedUser,
+} = require("../controllers/authController");
 
 // Reusable mock response
 const mockResponse = () => {

@@ -2,7 +2,8 @@
 const request = require("supertest");
 
 // Mock User model
-jest.mock("../models/User", () => ({
+// Mock User model
+jest.mock("../models/user", () => ({
   findOne: jest.fn(),
   create: jest.fn(),
 }));
@@ -13,7 +14,7 @@ jest.mock("bcrypt", () => ({
 }));
 
 const app = require("../app");
-const User = require("../models/User");
+const User = require("../models/user");
 const bcrypt = require("bcrypt");
 
 describe("Registration API Tests", () => {

@@ -1,23 +1,20 @@
 
 const request = require("supertest");
 
-// Mock User model
-jest.mock("../models/User", () => ({
+jest.mock("../models/user", () => ({
   findOne: jest.fn(),
 }));
 
-// Mock bcrypt
 jest.mock("bcrypt", () => ({
   compare: jest.fn(),
 }));
 
-// Mock JWT
 jest.mock("jsonwebtoken", () => ({
   sign: jest.fn(),
 }));
 
+const User = require("../models/user");
 const app = require("../app");
-const User = require("../models/User");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
