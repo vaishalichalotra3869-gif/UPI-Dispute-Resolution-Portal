@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import styles from './Dashboard.module.css'
@@ -6,7 +5,29 @@ import DisputesTable from '../../components/DisputesTable/DisputesTable'
 import StatCard from '../../components/StatCard/StatCard'
 import Sidebar from '../../components/Sidebar/Sidebar'
 
-const API_URL = 'http://localhost:5000/api'
+// VITE_API_URL wins. The localhost fallback applies only during development.
+const API_URL =
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000/api' : '')
+
+// "Under Review", "under_review" and "underreview" all become "underreview"
+const normalizeStatus = (status = '') => status.toLowerCase().replace(/[^a-z]/g, '')
+
+function PlusIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  )
+}
+
+function RefreshIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 11a8 8 0 10-2.300 5.700" />
+      <path d="M20 4v7h-7" />
+    </svg>
+  )
+}
 
 function Dashboard() {
   const navigate = useNavigate()
@@ -30,6 +51,7 @@ function Dashboard() {
 
   const user = JSON.parse(sessionStorage.getItem('user') || '{}')
   const isAdmin = user.role === 'admin'
+  const firstName = (user.name || '').trim().split(' ')[0]
 
   // Fetch disputes
   const fetchDisputes = async () => {
@@ -209,6 +231,11 @@ function Dashboard() {
     return matchesSearch && matchesStatus
   })
 
+  // User statistics, calculated from the user's own disputes
+  const countByStatus = (key) =>
+    disputes.filter((dispute) => normalizeStatus(dispute.status) === key).length
+  const userValue = (value) => (disputesLoading ? '...' : value)
+
   if (loading) {
     return (
       <main className={styles.dashboardMessage}>
@@ -220,58 +247,73 @@ function Dashboard() {
   if (!isVerified) {
     return (
       <main className={styles.dashboardMessage}>
-        Unable to verify your session. Please log in again.
+        <div>
+          <p>Unable to verify your session. Please log in again.</p>
+          <button
+            className={styles.primaryButton}
+            onClick={handleLogout}
+          >
+            Go to login
+          </button>
+        </div>
       </main>
     )
   }
 
   return (
-    <div className="dashboard-shell">
+    <div className={`${styles.dashboardShell} ${isAdmin ? styles.admin : ''}`}>
       <Sidebar
         user={user}
         isAdmin={isAdmin}
         onLogout={handleLogout}
       />
 
-      <main className="dashboard-main">
-        <header className="dashboard-topbar">
+      <main className={styles.dashboardMain}>
+        <header className={styles.dashboardTopbar}>
           <div>
-            <p className="eyebrow">OVERVIEW</p>
+            <p className={styles.eyebrow}>
+              {isAdmin ? 'ADMINISTRATION' : 'OVERVIEW'}
+              <span className={styles.roleBadge}>
+                {isAdmin ? 'Administrator' : 'User'}
+              </span>
+            </p>
 
             <h1>{isAdmin ? 'Admin Dashboard' : 'My Dashboard'}</h1>
 
-            <p className="dashboard-subtitle">
+            <p className={styles.dashboardSubtitle}>
               {isAdmin
                 ? 'Monitor and manage submitted UPI disputes.'
-                : 'Track the status of your UPI disputes.'}
+                : `Welcome back${firstName ? `, ${firstName}` : ''}. Track the status of your UPI disputes.`}
             </p>
+          </div>
+
+          <div className={styles.topbarActions}>
+            <button
+              className={styles.refreshButton}
+              onClick={handleRefresh}
+              disabled={disputesLoading || statsLoading}
+            >
+              <RefreshIcon />
+              {disputesLoading || statsLoading ? 'Refreshing...' : 'Refresh'}
+            </button>
 
             {!isAdmin && (
               <button
-                className="refresh-button"
+                className={styles.primaryButton}
                 onClick={() => navigate('/create-dispute')}
               >
-                + Submit Dispute
+                <PlusIcon />
+                Submit dispute
               </button>
             )}
           </div>
-
-          <button
-            className="refresh-button"
-            onClick={handleRefresh}
-            disabled={disputesLoading || statsLoading}
-          >
-            {disputesLoading || statsLoading
-              ? 'Refreshing...'
-              : '↻ Refresh'}
-          </button>
         </header>
 
-        {/* Admin Dashboard Statistics */}
+        {/* Admin statistics, from the backend */}
         {isAdmin && (
-          <section className="stats-grid">
+          <section className={styles.statsGrid} aria-label="Dispute statistics">
             {statsError && (
-              <p className="error-message">{statsError}</p>
+              <p className={styles.errorMessage} role="alert">{statsError}</p>
             )}
 
             <StatCard
@@ -316,6 +358,36 @@ function Dashboard() {
           </section>
         )}
 
+        {/* User statistics, counted from the user's own disputes */}
+        {!isAdmin && !disputesError && (
+          <section className={styles.statsGrid} aria-label="Your dispute summary">
+            <StatCard
+              label="Total disputes"
+              value={userValue(disputes.length)}
+              description="All your submissions"
+            />
+
+            <StatCard
+              label="Pending"
+              value={userValue(countByStatus('pending'))}
+              description="Awaiting review"
+            />
+
+            <StatCard
+              label="Under review"
+              value={userValue(countByStatus('underreview'))}
+              description="Being investigated"
+            />
+
+            <StatCard
+              label="Resolved"
+              value={userValue(countByStatus('resolved'))}
+              description="Successfully resolved"
+            />
+          </section>
+        )}
+
+        <div className={styles.tableArea}>
         <DisputesTable
           isAdmin={isAdmin}
           filteredDisputes={filteredDisputes}
@@ -329,8 +401,9 @@ function Dashboard() {
           updatingId={updatingId}
           handleStatusChange={handleStatusChange}
         />
+        </div>
 
-        <footer className="dashboard-footer">
+        <footer className={styles.dashboardFooter}>
           UPI Dispute Portal · Secure dispute management
         </footer>
       </main>

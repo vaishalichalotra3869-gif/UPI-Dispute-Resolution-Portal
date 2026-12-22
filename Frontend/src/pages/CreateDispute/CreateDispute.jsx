@@ -1,9 +1,10 @@
-
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import styles from './CreateDispute.module.css'
 
-const API_URL = 'http://localhost:5000/api'
+// VITE_API_URL wins. The localhost fallback applies only during development.
+const API_URL =
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000/api' : '')
 
 function CreateDispute() {
   const navigate = useNavigate()
@@ -64,7 +65,7 @@ function CreateDispute() {
         throw new Error(data.message || 'Failed to submit dispute.')
       }
 
-      setSuccess('Your dispute was submitted successfully.')
+      setSuccess('Your dispute was submitted successfully. Redirecting to your dashboard...')
 
       setFormData({
         transactionId: '',
@@ -94,68 +95,100 @@ function CreateDispute() {
           ← Back to Dashboard
         </button>
 
-        <h1>Submit a Dispute</h1>
+        <p className={styles.eyebrow}>NEW DISPUTE</p>
+        <h1>Submit a dispute</h1>
         <p className={styles.subtitle}>
           Enter your transaction details so our team can review your issue.
         </p>
 
-        {error && <p className={styles.error}>{error}</p>}
-        {success && <p className={styles.success}>{success}</p>}
+        {error && <p className={styles.error} role="alert">{error}</p>}
+        {success && <p className={styles.success} role="status">{success}</p>}
 
         <form onSubmit={handleSubmit}>
-          <label htmlFor="transactionId">Transaction ID *</label>
-          <input
-            id="transactionId"
-            name="transactionId"
-            value={formData.transactionId}
-            onChange={handleChange}
-            placeholder="Enter your UPI transaction ID"
-            required
-          />
+          <div className={styles.row}>
+            <div className={styles.field}>
+              <label htmlFor="transactionId">Transaction ID <span>*</span></label>
+              <input
+                id="transactionId"
+                name="transactionId"
+                value={formData.transactionId}
+                onChange={handleChange}
+                placeholder="Your UPI transaction ID"
+                required
+              />
+            </div>
 
-          <label htmlFor="amount">Amount (₹) *</label>
-          <input
-            id="amount"
-            name="amount"
-            type="number"
-            min="0.01"
-            step="0.01"
-            value={formData.amount}
-            onChange={handleChange}
-            placeholder="Enter transaction amount"
-            required
-          />
+            <div className={styles.field}>
+              <label htmlFor="amount">Amount <span>*</span></label>
+              <div className={styles.amountWrap}>
+                <span className={styles.currency} aria-hidden="true">₹</span>
+                <input
+                  id="amount"
+                  name="amount"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value={formData.amount}
+                  onChange={handleChange}
+                  placeholder="0.00"
+                  required
+                />
+              </div>
+            </div>
+          </div>
 
-          <label htmlFor="reason">Reason *</label>
-          <select
-            id="reason"
-            name="reason"
-            value={formData.reason}
-            onChange={handleChange}
-            required
-          >
-            <option value="">Select a reason</option>
-            <option value="failed_transaction">Failed transaction</option>
-            <option value="pending_transaction">Pending transaction</option>
-            <option value="wrong_transfer">Wrong transfer</option>
-            <option value="fraud">Suspected fraud</option>
-            <option value="other">Other</option>
-          </select>
+          <div className={styles.field}>
+            <label htmlFor="reason">Reason <span>*</span></label>
+            <select
+              id="reason"
+              name="reason"
+              value={formData.reason}
+              onChange={handleChange}
+              required
+            >
+              <option value="">Select a reason</option>
+              <option value="failed_transaction">Failed transaction</option>
+              <option value="pending_transaction">Pending transaction</option>
+              <option value="wrong_transfer">Wrong transfer</option>
+              <option value="fraud">Suspected fraud</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
 
-          <label htmlFor="description">Description</label>
-          <textarea
-            id="description"
-            name="description"
-            value={formData.description}
-            onChange={handleChange}
-            placeholder="Explain what happened (optional)"
-            rows="4"
-          />
+          <div className={styles.field}>
+            <label htmlFor="description">Description</label>
+            <textarea
+              id="description"
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              placeholder="Explain what happened (optional)"
+              rows="3"
+            />
+            <span className={styles.counter}>
+              {formData.description.length} characters
+            </span>
+          </div>
 
-          <button type="submit" disabled={loading}>
-            {loading ? 'Submitting...' : 'Submit Dispute'}
-          </button>
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className={styles.cancel}
+              onClick={() => navigate('/dashboard')}
+              disabled={loading}
+            >
+              Cancel
+            </button>
+
+            <button type="submit" className={styles.submit} disabled={loading}>
+              {loading ? 'Submitting...' : 'Submit dispute'}
+            </button>
+          </div>
         </form>
+
+        <p className={styles.note}>
+          Never share your UPI PIN or OTP. Our team will never ask for it.
+        </p>
       </section>
     </main>
   )

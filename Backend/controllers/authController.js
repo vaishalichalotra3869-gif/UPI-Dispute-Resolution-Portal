@@ -1,8 +1,9 @@
+
 const User = require("../models/user");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const transporter = require("../config/emailConfig");
+const getResend = require("../config/emailConfig");
 
 // REGISTER USER
 const registerUser = async (req, res) => {
@@ -85,6 +86,9 @@ const loginUser = async (req, res) => {
       email: normalizedEmail,
     });
 
+    console.log("Login email:", normalizedEmail);
+    console.log("User found:", !!user);
+
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -92,10 +96,14 @@ const loginUser = async (req, res) => {
       });
     }
 
+    console.log("User role:", user.role);
+
     const isPasswordValid = await bcrypt.compare(
       password,
       user.password
     );
+
+    console.log("Password valid:", isPasswordValid);
 
     if (!isPasswordValid) {
       return res.status(401).json({
@@ -131,8 +139,10 @@ const loginUser = async (req, res) => {
   }
 };
 
-// FORGOT PASSWORD
+// FORGOT PASSWORD (DIAGNOSTIC VERSION)
 const forgotPassword = async (req, res) => {
+  let currentStep = "Starting password reset";
+
   try {
     const { email } = req.body;
 
@@ -144,6 +154,9 @@ const forgotPassword = async (req, res) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
+
+    // STEP 1: Find user in MongoDB
+    currentStep = "Finding user in MongoDB";
 
     const user = await User.findOne({
       email: normalizedEmail,
@@ -157,10 +170,11 @@ const forgotPassword = async (req, res) => {
       });
     }
 
-    // Generate secure random token
+    // STEP 2: Generate secure reset token
+    currentStep = "Generating reset token";
+
     const resetToken = crypto.randomBytes(32).toString("hex");
 
-    // Hash token before saving in MongoDB
     const hashedToken = crypto
       .createHash("sha256")
       .update(resetToken)
@@ -169,15 +183,25 @@ const forgotPassword = async (req, res) => {
     user.resetPasswordToken = hashedToken;
     user.resetPasswordExpires = Date.now() + 15 * 60 * 1000;
 
+    // STEP 3: Save token in MongoDB
+    currentStep = "Saving reset token in MongoDB";
+
     await user.save();
 
-    // Generate reset link
-    const resetLink =
-      `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
+    // STEP 4: Generate reset link
+    currentStep = "Generating reset link";
 
-    // Send reset email
-    await transporter.sendMail({
-      from: `"UPI Dispute Portal" <${process.env.EMAIL_USER}>`,
+    const frontendResetUrl =
+      process.env.FRONTEND_RESET_URL || "http://localhost:5173";
+
+    const resetLink =
+      `${frontendResetUrl}/reset-password/${resetToken}`;
+
+    // STEP 5: Send email using Resend
+    currentStep = "Sending email through Resend";
+
+    const { data, error } = await getResend().emails.send({
+      from: process.env.EMAIL_FROM,
       to: user.email,
       subject: "UPI Dispute Portal - Password Reset",
       html: `
@@ -217,13 +241,26 @@ const forgotPassword = async (req, res) => {
       `,
     });
 
+    if (error) {
+      console.error("Resend email error:", error);
+      throw new Error(error.message || "Failed to send reset email");
+    }
+
+    console.log("Password reset email sent:", data?.id);
+
     return res.status(200).json({
       success: true,
       message:
         "If an account exists, password reset instructions will be sent.",
     });
+
   } catch (error) {
-    console.error("Forgot password error:", error.message);
+    console.error("FORGOT PASSWORD FAILED");
+    console.error("Failed at step:", currentStep);
+    console.error("Error name:", error.name);
+    console.error("Error message:", error.message);
+    console.error("Error code:", error.code);
+    console.error("Error stack:", error.stack);
 
     return res.status(500).json({
       success: false,

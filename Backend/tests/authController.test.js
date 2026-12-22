@@ -13,14 +13,25 @@ jest.mock("jsonwebtoken", () => ({
   sign: jest.fn(),
 }));
 
-jest.mock("../config/emailConfig", () => ({
-  sendMail: jest.fn(),
-}));
+// RESEND EMAIL MOCK
+jest.mock("../config/emailConfig", () => {
+  const mockSend = jest.fn();
+
+  const mockGetResend = jest.fn(() => ({
+    emails: {
+      send: mockSend,
+    },
+  }));
+
+  mockGetResend.mockSend = mockSend;
+
+  return mockGetResend;
+});
 
 const User = require("../models/user");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const transporter = require("../config/emailConfig");
+const getResend = require("../config/emailConfig");
 
 const {
   registerUser,
@@ -46,6 +57,9 @@ describe("Authentication Controller Unit Tests", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+
+    // Reset Resend email mock
+    getResend.mockSend.mockReset();
 
     req = {
       body: {},
@@ -319,7 +333,9 @@ describe("Authentication Controller Unit Tests", () => {
       await forgotPassword(req, res);
 
       expect(res.status).toHaveBeenCalledWith(200);
-      expect(transporter.sendMail).not.toHaveBeenCalled();
+
+      // No email should be sent when user does not exist
+      expect(getResend.mockSend).not.toHaveBeenCalled();
     });
 
     test("should generate reset token and send email successfully", async () => {
@@ -334,10 +350,16 @@ describe("Authentication Controller Unit Tests", () => {
       };
 
       User.findOne.mockResolvedValue(user);
-      transporter.sendMail.mockResolvedValue({ messageId: "email123" });
 
-      process.env.FRONTEND_URL = "http://localhost:5173";
-      process.env.EMAIL_USER = "test@gmail.com";
+      // Mock successful Resend response
+      getResend.mockSend.mockResolvedValue({
+        data: { id: "email123" },
+        error: null,
+      });
+
+      process.env.FRONTEND_RESET_URL = "http://localhost:5173";
+      process.env.EMAIL_FROM =
+        "UPI Dispute Portal <onboarding@resend.dev>";
 
       await forgotPassword(req, res);
 
@@ -349,8 +371,11 @@ describe("Authentication Controller Unit Tests", () => {
       expect(user.resetPasswordExpires).toBeGreaterThan(Date.now());
 
       expect(user.save).toHaveBeenCalled();
-      expect(transporter.sendMail).toHaveBeenCalledWith(
+
+      // Verify Resend email request
+      expect(getResend.mockSend).toHaveBeenCalledWith(
         expect.objectContaining({
+          from: process.env.EMAIL_FROM,
           to: "test@gmail.com",
           subject: "UPI Dispute Portal - Password Reset",
         })

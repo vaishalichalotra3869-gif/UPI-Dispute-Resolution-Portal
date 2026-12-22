@@ -1,13 +1,20 @@
 
-const nodemailer = require("nodemailer");
+const { Resend } = require("resend");
 
-const transporter = nodemailer.createTransport({
-  service: "gmail",
+let resendInstance = null;
 
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
+const getResend = () => {
+  const apiKey = process.env.RESEND_API_KEY;
 
-module.exports = transporter;
+  if (!apiKey) {
+    throw new Error("RESEND_API_KEY is not configured");
+  }
+
+  if (!resendInstance) {
+    resendInstance = new Resend(apiKey);
+  }
+
+  return resendInstance;
+};
+
+module.exports = getResend;
